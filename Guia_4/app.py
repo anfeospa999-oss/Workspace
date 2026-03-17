@@ -5,17 +5,24 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
-@app.route("/")
-def inicio():
-    return "Servidor funcionando correctamente"
 
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URI', 'sqlite:///default.db')
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['JWT_SECRET_KEY'] = os.getenv('JWT_SECRET_KEY', 'clave-insegura')
+app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URI")
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")
+
+from models import db
+from flask_migrate import Migrate
+from flask_jwt_extended import JWTManager
+from routes import api_bp
+
+db.init_app(app)
+migrate = Migrate(app, db)
+jwt = JWTManager(app)
+
+app.register_blueprint(api_bp, url_prefix="/api")
 
 if __name__ == "__main__":
-
-    puerto = int(os.getenv('PORT', 5000))
-    modo_debug = os.getenv('FLASK_DEBUG') == 'True'
-
-    app.run(port=puerto, debug=modo_debug)
+    app.run(
+        port=int(os.getenv("PORT")),
+        debug=os.getenv("FLASK_DEBUG") == "True"
+    )
